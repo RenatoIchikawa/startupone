@@ -1,17 +1,20 @@
 import React, { useState } from 'react';
 import { DollarSign, Wallet, ArrowUpRight, ArrowDownRight, Users, Download } from 'lucide-react';
+import { useAppContext } from '../../app-context';
 
 export default function CompanyCredits() {
+  const { employees, distributeCredits } = useAppContext();
   const [depositAmount, setDepositAmount] = useState(350);
 
   const handleDeposit = (e) => {
     e.preventDefault();
-    alert(`Transferência em lote agendada! R$ ${depositAmount} serão creditados para 1.248 funcionários no próximo ciclo.`);
+    distributeCredits(depositAmount);
+    alert(`Distribuição concluída: R$ ${depositAmount.toFixed(2).replace('.', ',')} foram adicionados para ${employees.length} colaborador(es).`);
   };
 
   return (
     <div className="page-transition">
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2rem' }}>
+      <div className="company-page-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2rem' }}>
         <div>
           <h1 style={{ fontSize: '2rem', margin: 0 }}>Gestão de Créditos</h1>
           <p style={{ color: 'var(--text-secondary)', margin: 0 }}>Controle de orçamento do benefício de mobilidade intermodal.</p>
@@ -21,14 +24,14 @@ export default function CompanyCredits() {
         </button>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '1.5rem', marginBottom: '2.5rem' }}>
+      <div className="company-credit-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '1.5rem', marginBottom: '2.5rem' }}>
         <div className="card" style={{ backgroundColor: 'var(--primary)', color: 'white', border: 'none', backgroundImage: 'linear-gradient(135deg, var(--primary) 0%, #1e3a8a 100%)' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
             <span style={{ fontSize: '0.9rem', opacity: 0.9 }}>Fundos Depositados (Mês)</span>
             <Wallet size={20} opacity={0.8} />
           </div>
           <h2 style={{ fontSize: '2.5rem', margin: 0 }}>R$ 436.800</h2>
-          <p style={{ fontSize: '0.85rem', margin: 0, opacity: 0.8 }}>Equivalente a 1.248 cotas R$ 350</p>
+          <p style={{ fontSize: '0.85rem', margin: 0, opacity: 0.8 }}>Demonstração com {employees.length} colaborador(es) ativo(s)</p>
         </div>
         
         <div className="card">
@@ -50,13 +53,13 @@ export default function CompanyCredits() {
         </div>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.5rem' }}>
+      <div className="company-content-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.5rem' }}>
         <div className="card">
           <h3 style={{ marginBottom: '1rem', display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
             <DollarSign size={20} color="var(--primary)" /> Nova Distruibuição em Massa
           </h3>
           <p style={{ fontSize: '0.9rem', color: 'var(--text-secondary)', marginBottom: '1.5rem' }}>
-            Dispare novos créditos corporativos de mobilidade para todos os colaboradores elegíveis na folha vinculada.
+            Distribua créditos corporativos de mobilidade para os colaboradores carregados nesta demonstração.
           </p>
           <form onSubmit={handleDeposit} style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
             <div style={{ position: 'relative', flex: 1 }}>
@@ -106,3 +109,4 @@ export default function CompanyCredits() {
     </div>
   );
 }
+

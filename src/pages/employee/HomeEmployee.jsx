@@ -1,72 +1,67 @@
 import React from 'react';
+import { AlertTriangle, Car, ChevronRight, Clock, MapPin, Navigation, Sparkles, Star, User, Wallet } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import { MapPin, Clock, ShieldAlert, Navigation } from 'lucide-react';
-import { employeeUser } from '../../data/mockData';
+import { useAppContext } from '../../app-context';
+
+const statusByRoute = {
+  delayed: { label: 'Atraso previsto', className: 'status-badge status-badge--warning' },
+  en_route: { label: 'Van a caminho', className: 'status-badge status-badge--success' },
+  on_time: { label: 'No horário', className: 'status-badge status-badge--success' },
+};
 
 export default function HomeEmployee() {
   const navigate = useNavigate();
+  const { currentEmployee } = useAppContext();
+  const route = currentEmployee.activeRoute;
+  const status = statusByRoute[route.status] || statusByRoute.on_time;
+  const suspended = currentEmployee.penalties.status === 'suspended';
 
   return (
-    <div className="page-transition">
-      <div style={{ marginBottom: '1.5rem' }}>
-        <h1 style={{ fontSize: '1.5rem', marginBottom: '0.2rem' }}>Olá, {employeeUser.name.split(' ')[0]}</h1>
-        <p>{employeeUser.company}</p>
-      </div>
+    <div className="page-transition employee-home">
+      <section className="employee-greeting">
+        <div><span className="eyebrow">Sua mobilidade hoje</span><h1>Olá, {currentEmployee.name.split(' ')[0]}</h1><p>{currentEmployee.company}</p></div>
+        <button className="wallet-pill" type="button" onClick={() => navigate('/employee/credits')}><Wallet size={18} /><span><small>Saldo</small><strong>R$ {currentEmployee.wallet.balance.toFixed(2).replace('.', ',')}</strong></span></button>
+      </section>
 
-      {employeeUser.penalties.warnings > 0 && (
-        <div style={{ backgroundColor: 'var(--warning)', color: 'white', padding: '0.75rem', borderRadius: 'var(--radius-md)', display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '1.5rem', opacity: 0.9 }}>
-          <ShieldAlert size={20} />
-          <span style={{ fontSize: '0.85rem' }}>Aviso: Você possui 1 advertência por ausência sem cancelamento prévio.</span>
+      {currentEmployee.penalties.status !== 'stable' && (
+        <div className={suspended ? 'notice-card notice-card--danger' : 'notice-card notice-card--warning'}>
+          <AlertTriangle size={22} /><span><strong>{suspended ? 'Benefício temporariamente suspenso' : 'Você possui uma advertência'}</strong><small>{currentEmployee.penalties.noShows} ausência(s) sem cancelamento. A suspensão acontece ao atingir {currentEmployee.penalties.nextPenaltyAt}.</small></span>
+          <button type="button" onClick={() => navigate('/employee/profile')}>Ver perfil</button>
         </div>
       )}
 
-      <h3 style={{ marginBottom: '1rem' }}>Sua Viagem Hoje</h3>
-      
-      <div className="card" style={{ padding: 0, overflow: 'hidden', position: 'relative' }}>
-        {employeeUser.activeRoute.status === 'delayed' && (
-          <div style={{ position: 'absolute', top: 0, left: 0, right: 0, backgroundColor: 'var(--warning)', color: 'white', padding: '0.25rem', textAlign: 'center', fontSize: '0.75rem', fontWeight: 'bold' }}>
-            ATRASO PREVISTO
-          </div>
-        )}
-        
-        <div style={{ padding: '1.5rem', paddingTop: employeeUser.activeRoute.status === 'delayed' ? '2.5rem' : '1.5rem' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '1rem' }}>
-            <div>
-              <p style={{ margin: 0, fontSize: '0.85rem', color: 'var(--text-secondary)' }}>Rota {employeeUser.activeRoute.id}</p>
-              <h2 style={{ margin: 0, fontSize: '1.2rem' }}>{employeeUser.activeRoute.name}</h2>
-            </div>
-            <div style={{ textAlign: 'right' }}>
-              <p style={{ margin: 0, fontSize: '0.85rem', color: 'var(--text-secondary)' }}>Previsão</p>
-              <h2 style={{ margin: 0, fontSize: '1.2rem', color: 'var(--primary)' }}>{employeeUser.activeRoute.estimatedArrival}</h2>
-            </div>
-          </div>
-
-          <div style={{ display: 'flex', gap: '1rem', marginBottom: '1.5rem' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-              <MapPin size={16} color="var(--secondary)" />
-              <span style={{ fontSize: '0.9rem' }}>{employeeUser.activeRoute.boardingStop}</span>
-            </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-              <Clock size={16} color="var(--primary)" />
-              <span style={{ fontSize: '0.9rem' }}>ETA: {employeeUser.activeRoute.etaMinutes} min</span>
-            </div>
-          </div>
-
-          <button 
-            className="btn btn-primary" 
-            style={{ width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem' }}
-            onClick={() => navigate('/employee/track')}
-          >
-            <Navigation size={18} /> Acompanhar Van
-          </button>
+      <div className="section-title"><Navigation size={20} /><h2>Sua viagem hoje</h2></div>
+      <article className="card journey-card">
+        <header><div><small>Rota {route.id}</small><h2>{route.name}</h2></div><span className={status.className}>{status.label}</span></header>
+        <div className="journey-time"><span><small>Previsão de chegada</small><strong>{route.estimatedArrival}</strong></span><span><small>Van no ponto em</small><strong>{route.etaMinutes} min</strong></span></div>
+        <div className="journey-details">
+          <span><MapPin size={17} /><small>Ponto de embarque</small><strong>{route.boardingStop}</strong></span>
+          <button type="button" onClick={() => navigate('/employee/driver-profile')}><User size={17} /><span><small>Motorista</small><strong>{route.driver} <Star size={13} fill="var(--warning)" /> {route.driverRating}</strong></span><ChevronRight size={18} /></button>
+          <span><Car size={17} /><small>Veículo</small><strong>{route.vehicle}</strong></span>
+          <span><Clock size={17} /><small>Ocupação estimada</small><strong>{route.occupancy}%</strong></span>
         </div>
+        <div className="journey-actions">
+          <button className="btn btn-primary" type="button" onClick={() => navigate('/employee/track')}><Navigation size={18} /> Acompanhar van</button>
+          <button className="btn btn-outline" type="button" onClick={() => navigate('/employee/cancel')}>Cancelar viagem</button>
+        </div>
+      </article>
+
+      <div className="quick-action-grid">
+        <button className="quick-action" type="button" onClick={() => navigate('/employee/review')}><Star size={20} /><span><strong>Avaliar motorista</strong><small>Conte como foi sua viagem</small></span></button>
+        <button className="quick-action" type="button" onClick={() => navigate('/employee/alternative')}><Car size={20} /><span><strong>Outras opções</strong><small>Compare transportes</small></span></button>
       </div>
 
-      <div style={{ marginTop: '2rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <h3>Escolher Nova Rota</h3>
-        <button className="btn btn-outline" style={{ padding: '0.4rem 1rem', fontSize: '0.85rem', width: 'auto' }}>Alterar</button>
+      <div className="section-heading route-heading"><div><span className="eyebrow">Recomendadas para você</span><h2>Escolher nova rota</h2><p>Alternativas calculadas a partir do seu endereço e horário.</p></div><Sparkles size={26} color="var(--primary)" /></div>
+      <div className="route-suggestion-list">
+        {currentEmployee.suggestedRoutes.map((suggestion) => (
+          <article className="card route-suggestion" key={suggestion.id}>
+            <div className="match-score"><strong>{suggestion.matchScore}%</strong><small>compatível</small></div>
+            <div className="route-suggestion__content"><small>{suggestion.id}</small><h3>{suggestion.name}</h3><p><MapPin size={14} /> {suggestion.boardingStop}</p><p><Clock size={14} /> {suggestion.estimatedArrival} · van em {suggestion.etaMinutes} min · {suggestion.occupancy}% ocupado</p></div>
+            <button type="button" onClick={() => alert(`${suggestion.name} selecionada para simulação.`)}><ChevronRight size={20} /></button>
+          </article>
+        ))}
       </div>
-      <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', marginTop: '0.5rem' }}>A inteligência artificial sugeriu as melhores rotas com base no seu endereço.</p>
     </div>
   );
 }
+

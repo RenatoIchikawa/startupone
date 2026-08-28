@@ -9,15 +9,16 @@ export default function BottomNav({ role }) {
     if (role === 'employee') {
       return [
         { label: 'Início', path: '/employee', icon: '🏠' },
-        { label: 'Rotas', path: '/employee/routes', icon: '🗺️' },
+        { label: 'Mapa', path: '/employee/track', icon: '🗺️' },
         { label: 'Créditos', path: '/employee/credits', icon: '💳' },
         { label: 'Perfil', path: '/employee/profile', icon: '👤' }
       ];
     } else if (role === 'driver') {
       return [
-        { label: 'Rota do Dia', path: '/driver', icon: '🚌' },
+        { label: 'Jornada', path: '/driver', icon: '🚌' },
         { label: 'Passageiros', path: '/driver/passengers', icon: '👥' },
-        { label: 'Histórico', path: '/driver/history', icon: '📋' }
+        { label: 'Histórico', path: '/driver/history', icon: '📋' },
+        { label: 'Perfil', path: '/driver/profile', icon: '👤' }
       ];
     }
     return [];
@@ -30,11 +31,10 @@ export default function BottomNav({ role }) {
   return (
     <div className="bottom-nav">
       {navItems.map((item, index) => {
-        // match exato ou rotas aninhadas, para simplificar vamos verificar startswith
-        const isActive = location.pathname === item.path || (location.pathname.startsWith(item.path) && item.path !== `/${role}`);
-        // ajuste para a raiz do role:
-        const isRootActive = location.pathname === `/${role}`;
-        const finalActive = (item.path === `/${role}` && isRootActive) || (item.path !== `/${role}` && location.pathname.startsWith(item.path));
+        const isRoot = item.path === `/${role}`;
+        const finalActive = isRoot
+          ? location.pathname === item.path
+          : location.pathname.startsWith(item.path);
 
         return (
           <button
@@ -44,7 +44,10 @@ export default function BottomNav({ role }) {
             style={{ 
               background: 'none', border: 'none', cursor: 'pointer', padding: '0.25rem', gap: '0.2rem',
               color: finalActive ? 'var(--primary)' : 'var(--text-secondary)',
-              fontWeight: finalActive ? 'bold' : 'normal'
+              fontWeight: finalActive ? 'bold' : 'normal',
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
             }}
           >
             <span style={{ fontSize: '1.5rem' }}>{item.icon}</span>
@@ -55,3 +58,4 @@ export default function BottomNav({ role }) {
     </div>
   );
 }
+

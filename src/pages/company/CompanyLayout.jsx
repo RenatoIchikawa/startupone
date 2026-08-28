@@ -6,10 +6,17 @@ import Simulator from './Simulator';
 import CompanyEmployees from './CompanyEmployees';
 import CompanyRoutes from './CompanyRoutes';
 import CompanyCredits from './CompanyCredits';
+import { useAuth } from '../../auth-context';
 
 export default function CompanyLayout() {
   const navigate = useNavigate();
   const location = useLocation();
+  const { signOut } = useAuth();
+
+  const handleLogout = async () => {
+    await signOut();
+    navigate('/login', { replace: true });
+  };
 
   const menuItems = [
     { label: 'Visão Geral', path: '/company', icon: <LayoutDashboard size={20} /> },
@@ -20,9 +27,9 @@ export default function CompanyLayout() {
   ];
 
   return (
-    <div className="desktop-container" style={{ display: 'flex' }}>
+    <div className="desktop-container company-shell" style={{ display: 'flex' }}>
       {/* Sidebar Desktop */}
-      <aside style={{ 
+      <aside className="company-sidebar" style={{
         width: '280px', 
         backgroundColor: 'var(--bg-dark)', 
         color: 'white', 
@@ -36,9 +43,8 @@ export default function CompanyLayout() {
           <p style={{ margin: 0, opacity: 0.7, fontSize: '0.9rem' }}>Painel Corporativo</p>
         </div>
 
-        <nav style={{ flex: 1, padding: '1.5rem 1rem' }}>
+        <nav className="company-navigation" style={{ flex: 1, padding: '1.5rem 1rem' }}>
           {menuItems.map((item, idx) => {
-            const isActive = location.pathname === item.path || (location.pathname.startsWith(item.path) && item.path !== '/company');
             const isRootActive = location.pathname === '/company';
             const finalActive = (item.path === '/company' && isRootActive) || (item.path !== '/company' && location.pathname.startsWith(item.path));
             
@@ -71,7 +77,7 @@ export default function CompanyLayout() {
 
         <div style={{ padding: '2rem', borderTop: '1px solid rgba(255,255,255,0.1)' }}>
           <button 
-            onClick={() => navigate('/login')}
+            onClick={handleLogout}
             style={{ width: '100%', display: 'flex', alignItems: 'center', gap: '1rem', padding: '1rem', background: 'none', border: 'none', color: '#fca5a5', cursor: 'pointer', textAlign: 'left' }}
           >
             <LogOut size={20} />
@@ -81,7 +87,7 @@ export default function CompanyLayout() {
       </aside>
 
       {/* Main Content Area */}
-      <main style={{ marginLeft: '280px', padding: '2rem', width: 'calc(100% - 280px)', backgroundColor: 'var(--bg-primary)', minHeight: '100vh' }}>
+      <main className="company-content" style={{ marginLeft: '280px', padding: '2rem', width: 'calc(100% - 280px)', backgroundColor: 'var(--bg-primary)', minHeight: '100vh' }}>
         <Routes>
           <Route path="/" element={<Dashboard />} />
           <Route path="/simulator" element={<Simulator />} />
