@@ -1,23 +1,24 @@
 import React from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
+import { Map, CreditCard, User, Users, ClipboardList } from 'lucide-react';
 
-export default function BottomNav({ role }) {
+export default function BottomNav({ role, embedded = false }) {
   const navigate = useNavigate();
   const location = useLocation();
 
   const getNavItems = () => {
     if (role === 'employee') {
       return [
-        { label: 'Início', path: '/employee', icon: '🏠' },
-        { label: 'Rotas', path: '/employee/routes', icon: '🗺️' },
-        { label: 'Créditos', path: '/employee/credits', icon: '💳' },
-        { label: 'Perfil', path: '/employee/profile', icon: '👤' }
+        { label: 'Mapa', path: '/employee', Icon: Map },
+        { label: 'Créditos', path: '/employee/credits', Icon: CreditCard },
+        { label: 'Perfil', path: '/employee/profile', Icon: User },
       ];
     } else if (role === 'driver') {
       return [
-        { label: 'Rota do Dia', path: '/driver', icon: '🚌' },
-        { label: 'Passageiros', path: '/driver/passengers', icon: '👥' },
-        { label: 'Histórico', path: '/driver/history', icon: '📋' }
+        { label: 'Mapa', path: '/driver', Icon: Map },
+        { label: 'Passageiros', path: '/driver/passengers', Icon: Users },
+        { label: 'Histórico', path: '/driver/history', Icon: ClipboardList },
+        { label: 'Perfil', path: '/driver/profile', Icon: User },
       ];
     }
     return [];
@@ -28,27 +29,37 @@ export default function BottomNav({ role }) {
   if (navItems.length === 0) return null;
 
   return (
-    <div className="bottom-nav">
+    <div className={`bottom-nav ${embedded ? 'is-embedded' : ''}`}>
       {navItems.map((item, index) => {
-        // match exato ou rotas aninhadas, para simplificar vamos verificar startswith
-        const isActive = location.pathname === item.path || (location.pathname.startsWith(item.path) && item.path !== `/${role}`);
-        // ajuste para a raiz do role:
-        const isRootActive = location.pathname === `/${role}`;
-        const finalActive = (item.path === `/${role}` && isRootActive) || (item.path !== `/${role}` && location.pathname.startsWith(item.path));
+        const isRoot = item.path === `/${role}`;
+        const finalActive = isRoot
+          ? location.pathname === item.path
+          : location.pathname.startsWith(item.path);
+        const Icon = item.Icon;
 
         return (
           <button
             key={index}
-            onClick={() => navigate(item.path)}
+            type="button"
+            onClick={() => {
+              navigate(item.path);
+            }}
             className={`nav-item ${finalActive ? 'active' : ''}`}
-            style={{ 
-              background: 'none', border: 'none', cursor: 'pointer', padding: '0.25rem', gap: '0.2rem',
+            style={{
+              background: 'none',
+              border: 'none',
+              cursor: 'pointer',
+              padding: '0.25rem',
+              gap: '0.25rem',
               color: finalActive ? 'var(--primary)' : 'var(--text-secondary)',
-              fontWeight: finalActive ? 'bold' : 'normal'
+              fontWeight: finalActive ? 600 : 400,
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
             }}
           >
-            <span style={{ fontSize: '1.5rem' }}>{item.icon}</span>
-            <span>{item.label}</span>
+            <Icon size={22} strokeWidth={finalActive ? 2 : 1.6} color="currentColor" />
+            <span style={{ fontSize: '0.7rem' }}>{item.label}</span>
           </button>
         );
       })}

@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { BusFront, Zap } from 'lucide-react';
+import ComfyBrand from '../components/ComfyBrand';
 
 export default function Splash() {
   const navigate = useNavigate();
@@ -19,20 +19,14 @@ export default function Splash() {
       flexDirection: 'column', 
       alignItems: 'center', 
       justifyContent: 'center',
-      backgroundColor: 'var(--primary)',
-      color: 'white'
+      background: 'linear-gradient(180deg, white 0%, var(--brand-primary-soft) 100%)',
+      color: 'var(--brand-primary-deep)'
     }}>
       <div className="page-transition" style={{ textAlign: 'center' }}>
-        <div style={{ position: 'relative', display: 'inline-block', marginBottom: '1rem' }}>
-          <BusFront size={80} strokeWidth={1.5} color="var(--bg-secondary)" />
-          <Zap 
-            size={32} 
-            color="var(--warning)" 
-            style={{ position: 'absolute', bottom: -5, right: -10, fill: 'var(--warning)' }} 
-          />
-        </div>
-        <h1 style={{ fontSize: '2.5rem', margin: 0, color: 'white', letterSpacing: '-0.05em' }}>MoveCorp</h1>
-        <p style={{ marginTop: '0.5rem', opacity: 0.9, fontSize: '1.1rem' }}>Mobilidade Inteligente</p>
+        <ComfyBrand className="comfy-brand--splash" />
+        <p style={{ marginTop: '0.8rem', fontSize: '1.1rem', color: 'var(--brand-primary-deep)', fontWeight: 500 }}>
+          Mobilidade inteligente
+        </p>
       </div>
     </div>
   );
